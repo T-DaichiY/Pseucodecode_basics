@@ -1,0 +1,47 @@
+/* Soft pastel look (after the DTSC520 study site). Pseudocode = blue, Python = green.
+   Pure overlay: load after the page's own styles. Pick the colour with body.t-pseudo / body.t-python. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+body.t-pseudo{--main:#4471B8;--main-d:#2C4F86;--main-l:#E2EBF7;--wash:linear-gradient(180deg,#DCE9FF 0,#E9EBFC 45%,#F3F0FB 100%)}
+body.t-python{--main:#3C8A5A;--main-d:#27613D;--main-l:#E0F0E6;--wash:linear-gradient(180deg,#DDF2E2 0,#EAF6E6 45%,#F7F6E6 100%)}
+
+body.t-pseudo,body.t-python{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--wash) fixed;color:#111827;min-height:100vh}
+
+/* header becomes a light title card */
+body[class*="t-"]>header{background:#FFFCF7;color:#111827;border:1px solid #E2E2DE;border-top:6px solid var(--main);border-radius:14px;max-width:1144px;margin:18px auto;width:calc(100% - 36px);padding:22px 24px}
+body[class*="t-"]>header h1{color:var(--main-d)}
+body[class*="t-"]>header p{color:#374151}
+body[class*="t-"] .lang-switch{background:#EEF0F3}
+body[class*="t-"] .lang-switch a{color:#4b5563}
+body[class*="t-"] .lang-switch a.on{background:var(--main);color:#fff}
+body[class*="t-"] .lang-switch a:not(.on):hover{background:var(--main-l)}
+body[class*="t-"] .teacher-bar{background:var(--main-l);color:var(--main-d)}
+body[class*="t-"] .teacher-bar .btn-signin,body[class*="t-"] .teacher-bar .btn-signout{background:var(--main);color:#fff}
+
+/* navigation */
+body[class*="t-"]>nav{background:#FFFCF7;border-bottom:2px solid var(--main)}
+body[class*="t-"]>nav>a,body[class*="t-"] .nav-toggle{background:var(--main-l);color:var(--main-d)}
+body[class*="t-"] .nav-toggle:hover,body[class*="t-"] .nav-toggle.open{border-color:var(--main)}
+body[class*="t-"]>nav>a.back{background:var(--main);color:#fff}
+
+/* flat cards with a coloured top edge */
+body[class*="t-"] .card,body[class*="t-"] .quiz,body[class*="t-"] .answers,body[class*="t-"] .project,body[class*="t-"] .practice-card{border:1px solid #E2E2DE;border-radius:12px;box-shadow:none}
+body[class*="t-"] .card,body[class*="t-"] .practice-card,body[class*="t-"] .answers{background:#FFFCF7;border-top:4px solid var(--main)}
+body[class*="t-"] .step span{background:var(--main-l);color:var(--main-d)}
+body[class*="t-"] .section-title{color:var(--main-d)}
+body[class*="t-"] .run-btn{background:var(--main)}
+body[class*="t-"] .run-btn:hover{background:var(--main-d)}
+
+/* console-style code with traffic lights */
+body[class*="t-"] pre:not(.code-highlight):not(.output-box){position:relative;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:38px 18px 16px;font-family:'JetBrains Mono',Consolas,monospace;font-size:.9rem}
+body[class*="t-"] pre:not(.code-highlight):not(.output-box)::before{content:'';position:absolute;left:16px;top:14px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:17px 0 0 #f59e0b,34px 0 0 #22c55e}
+body[class*="t-"] pre code{font-family:inherit}
+
+/* sticky-note tab on the left edge: which language this page uses */
+.mode-tab{position:fixed;left:0;top:42%;z-index:900;writing-mode:vertical-rl;background:var(--main);color:#fff;font:700 .8rem 'IBM Plex Sans',sans-serif;letter-spacing:.08em;padding:14px 6px;border-radius:0 10px 10px 0;box-shadow:2px 3px 10px rgba(0,0,0,.22);pointer-events:none;white-space:nowrap}
+@media (max-width:600px){.mode-tab{font-size:.68rem;padding:10px 3px;opacity:.92}}
+@media print{.mode-tab{display:none}}
+
+/* show "<-" and "!=" exactly as typed (no font ligatures) */
+body[class*="t-"] pre,body[class*="t-"] code{font-variant-ligatures:none}
+body[class*="t-"] .editor-wrap .code-highlight{border-radius:0}
