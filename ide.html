@@ -324,11 +324,11 @@ window.showToast = showToast;
 // backing-file paths for every combination below.
 import { EditorView, keymap, highlightActiveLine, lineNumbers, highlightActiveLineGutter, drawSelection }
   from 'https://esm.sh/@codemirror/view@6.43.11?deps=@codemirror/state@6.7.2';
-import { EditorState } from 'https://esm.sh/@codemirror/state@6.7.2';
+import { EditorState, Prec } from 'https://esm.sh/@codemirror/state@6.7.2';
 import { defaultKeymap, indentWithTab, history, historyKeymap } from 'https://esm.sh/@codemirror/commands@6.11.0?deps=@codemirror/state@6.7.2,@codemirror/view@6.43.11,@codemirror/language@6.12.4,@lezer/common@1.5.2';
 import { syntaxHighlighting, HighlightStyle, StreamLanguage } from 'https://esm.sh/@codemirror/language@6.12.4?deps=@codemirror/state@6.7.2,@codemirror/view@6.43.11,@lezer/common@1.5.2';
 import { tags } from 'https://esm.sh/@lezer/highlight@1.2.3?deps=@lezer/common@1.5.2';
-import { autocompletion, completionKeymap } from 'https://esm.sh/@codemirror/autocomplete@6.20.3?deps=@codemirror/state@6.7.2,@codemirror/view@6.43.11,@codemirror/language@6.12.4,@lezer/common@1.5.2';
+import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from 'https://esm.sh/@codemirror/autocomplete@6.20.3?deps=@codemirror/state@6.7.2,@codemirror/view@6.43.11,@codemirror/language@6.12.4,@lezer/common@1.5.2';
 
 const KEYWORDS = ['DECLARE','CONSTANT','INPUT','OUTPUT','RETURN','RETURNS','CALL',
   'IF','THEN','ELSE','ENDIF','CASE','OF','OTHERWISE','ENDCASE',
@@ -463,14 +463,22 @@ const autoUppercaseOnBlur = EditorView.domEventHandlers({
 // Python mode: highlighter is loaded only when needed, so a failed download
 // can never break the pseudocode editor.
 let pythonExtensions = null;
+// Python also auto-closes triple quotes and quotes after f/r/b prefixes.
+// Prec.highest: must win over the language mode's own closeBrackets data.
+const pythonPairs = [
+  Prec.highest(EditorState.languageData.of(() => [{ closeBrackets: {
+    brackets: ['(', '[', '{', "'", '"', "'''", '"""'],
+    stringPrefixes: ['f', 'r', 'b', 'F', 'R', 'B', 'rf', 'fr'],
+  } }])),
+];
 if (window._mode === 'python') {
   try {
     const [{ python }, { indentUnit }] = await Promise.all([
       import('https://esm.sh/@codemirror/legacy-modes@6.5.1/mode/python'),
       import('https://esm.sh/@codemirror/language@6.12.4?deps=@codemirror/state@6.7.2,@codemirror/view@6.43.11,@lezer/common@1.5.2'),
     ]);
-    pythonExtensions = [StreamLanguage.define(python), indentUnit.of('    '), EditorState.tabSize.of(4), autocompletion()];
-  } catch (e) { pythonExtensions = [EditorState.tabSize.of(4)]; }
+    pythonExtensions = [StreamLanguage.define(python), indentUnit.of('    '), EditorState.tabSize.of(4), autocompletion(), ...pythonPairs];
+  } catch (e) { pythonExtensions = [EditorState.tabSize.of(4), ...pythonPairs]; }
 }
 
 window.createPseudoEditor = function(textareaId, initialCode) {
@@ -487,6 +495,9 @@ window.createPseudoEditor = function(textareaId, initialCode) {
         lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(),
         history(), drawSelection(),
         syntaxHighlighting(pseudoHighlight), pseudoTheme,
+        // Typing ( [ { " ' also inserts the closing partner, in both modes.
+        // Its keymap comes first so Backspace removes an empty pair.
+        closeBrackets(), keymap.of(closeBracketsKeymap),
         keymap.of([
           {key:'Shift-Enter', preventDefault:true, run:()=>{const m=textareaId.match(/^code-(\d+)$/);if(m&&window.runCell)window.runCell(Number(m[1]));return true;}},
           {key:'Alt-Enter', preventDefault:true, run:()=>{const m=textareaId.match(/^code-(\d+)$/);if(m&&window.focusNextCell)window.focusNextCell(Number(m[1]));return true;}},
